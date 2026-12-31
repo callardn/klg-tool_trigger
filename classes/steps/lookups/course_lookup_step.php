@@ -140,13 +140,12 @@ class course_lookup_step extends base_lookup_step {
         $stepresults['todaysdate'] = date('m/d/Y');
 
         // Knowfully: pull in course custom fields (customfield API), keyed by field shortname.
+        // Fields with no value are output as blank, so their placeholders are not sent as literal text.
         $handler = \core_customfield\handler::get_handler('core_course', 'course');
-        foreach ($handler->get_instance_data($courseid) as $data) {
-            if (empty($data->get_value())) {
-                continue;
-            }
+        foreach ($handler->get_instance_data($courseid, true) as $data) {
             $key = $data->get_field()->get('shortname');
-            $stepresults[$this->outputprefix . $key] = $data->get_value();
+            $value = $data->get_value();
+            $stepresults[$this->outputprefix . $key] = empty($value) ? '' : $value;
         }
 
         return [true, $stepresults];

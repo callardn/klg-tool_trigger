@@ -213,10 +213,8 @@ class renderable extends \table_sql implements \renderable {
         $total = \tool_trigger\workflow_manager::count_workflows();
         $this->pagesize($pagesize, $total);
         $workflows = \tool_trigger\workflow_manager::get_workflows_paginated($this->get_page_start(), $this->get_page_size());
-        // Sort inactive arrays to the bottom.
-        usort($workflows, function ($a, $b) {
-            return (int)($a->active < $b->active);
-        });
+        // Knowfully: get_workflows_paginated() already lists active workflows first. The vendor sorted again here, per page,
+        // with a comparison that never returned -1 and scrambled the list.
         $this->rawdata = $workflows;
         // Set initial bars.
         if ($useinitialsbar) {

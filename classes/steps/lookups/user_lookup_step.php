@@ -196,7 +196,69 @@ class user_lookup_step extends base_lookup_step {
             }
         }
 
+        // Knowfully: add the user's Moodle Workplace tenant. A custom profile field with the same shortname wins.
+        foreach (self::get_tenant_fields((int) $userdata->id) as $key => $value) {
+            if (!array_key_exists($this->outputprefix . $key, $stepresults)) {
+                $stepresults[$this->outputprefix . $key] = $value;
+            }
+        }
+
         return [true, $stepresults];
+    }
+
+    /**
+     * Knowfully: whether this site has the Moodle Workplace tenant tables.
+     *
+     * @return bool
+     */
+    private static function has_tenants(): bool {
+        global $DB;
+
+        $dbman = $DB->get_manager();
+        return $dbman->table_exists('tool_tenant') && $dbman->table_exists('tool_tenant_user');
+    }
+
+    /**
+     * Knowfully: get the user's Moodle Workplace tenant, and whether they are a tenant administrator.
+     *
+     * Returns nothing when the site is not Workplace or the user has no tenant record, rather than guessing a tenant.
+     *
+     * @param int $userid The user to look up.
+     * @return array Values keyed by field name: tenant_id, tenant_name (full name) and tenant_admin (1 or 0).
+     */
+    private static function get_tenant_fields(int $userid): array {
+        global $DB;
+
+        if (!self::has_tenants()) {
+            return [];
+        }
+
+        $sql = "SELECT t.id, t.name
+                  FROM {tool_tenant_user} tu
+                  JOIN {tool_tenant} t ON t.id = tu.tenantid
+                 WHERE tu.userid = :userid
+              ORDER BY tu.id DESC";
+        $tenants = $DB->get_records_sql($sql, ['userid' => $userid], 0, 1);
+        if (!$tenants) {
+            return [];
+        }
+
+        $tenant = reset($tenants);
+
+        // Workplace records tenant administrators as assignments of its own tool_tenant_admin role.
+        $sql = "SELECT 1
+                  FROM {role_assignments} ra
+                  JOIN {role} r ON r.id = ra.roleid
+                 WHERE ra.userid = :userid
+                   AND ra.component = :component
+                   AND r.shortname = :shortname";
+        $isadmin = $DB->record_exists_sql($sql, [
+            'userid' => $userid,
+            'component' => 'tool_tenant',
+            'shortname' => 'tool_tenant_admin',
+        ]);
+
+        return ['tenant_id' => $tenant->id, 'tenant_name' => $tenant->name, 'tenant_admin' => $isadmin ? '1' : '0'];
     }
 
     /**
@@ -255,6 +317,10 @@ class user_lookup_step extends base_lookup_step {
         $customfieldoptions = array_column($customfields, 'shortname', 'shortname');
         $stepfields = self::get_stepfields();
 
-        return $stepfields + $customfieldoptions;
+        // Knowfully: list the Moodle Workplace tenant fields as available fields.
+        $tenantfields = self::has_tenants() ? ['tenant_id', 'tenant_name', 'tenant_admin'] : [];
+        $tenantfields = array_combine($tenantfields, $tenantfields);
+
+        return $stepfields + $customfieldoptions + $tenantfields;
     }
 }

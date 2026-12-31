@@ -1,16 +1,17 @@
 # Event Trigger (tool_trigger), Knowfully fork
 
-Knowfully's fork of Catalyst IT's Event Trigger (tool_trigger) plugin for Moodle. It adds course custom fields and date formatting to workflow lookup steps, and fixes the workflow step, import and history menus on newer Moodle releases.
+Knowfully's fork of Catalyst IT's Event Trigger (tool_trigger) plugin for Moodle. It adds course custom fields, the Workplace tenant and date formatting to workflow lookup steps, and fixes the workflow list, step, import and history menus on newer Moodle releases.
 
 This is a modified version of [catalyst/moodle-tool_trigger](https://github.com/catalyst/moodle-tool_trigger), maintained by Knowfully Learning Group since 2026. It is based on vendor release 2026120800. All Knowfully changes are listed in [CHANGELOG.md](CHANGELOG.md) and marked with `Knowfully:` comments in the code. The plugin keeps its original component name (`tool_trigger`) so it installs over the vendor version without losing workflows.
 
 ### Knowfully changes
 
-- **Course lookup step:** outputs course custom fields (prefixed with the step's output prefix), adds a `todaysdate` field, formats course dates as m/d/Y, and lists custom fields in the workflow editor.
-- **User lookup step:** formats user dates and the EMS license and certification expiry profile fields as m/d/Y, and decodes HTML-encoded `@` in email addresses.
-- **HTTP POST action:** values substituted into the URL and POST parameters are sent as-is, without URL-encoding.
+- **Course lookup step:** outputs course custom fields (prefixed with the step's output prefix), adds a `todaysdate` field, formats course dates as m/d/Y, and lists custom fields in the workflow editor. A custom field with no value is output as blank.
+- **User lookup step:** formats user dates and the EMS license and certification expiry profile fields as m/d/Y, and decodes HTML-encoded `@` in email addresses. On Moodle Workplace it also outputs the user's tenant as `tenant_id` and `tenant_name` (the full name), and `tenant_admin` (1 if the user holds Workplace's tenant administrator role, otherwise 0). In workflows they carry the step's prefix, for example `{user_tenant_name}`. If the user has no tenant record, none of the three is output.
+- **HTTP POST action:** values substituted into the URL and POST parameters are sent as-is, without URL-encoding. A request that takes longer than 30 seconds, or 10 seconds to connect, is stopped and retried like any other error.
 - **Moodle 5.2 fix:** "Add workflow step" and "Import workflow" now open their modals. The vendor code uses `core/modal_factory`, which Moodle 5.2 removed.
 - **Bootstrap 5 fix:** the workflow history "View run details" and "View step information" dropdowns open on Moodle 5.x.
+- **Workflow list fix:** active workflows are listed first, then inactive ones, alphabetically within each group.
 
 ### Version numbering
 

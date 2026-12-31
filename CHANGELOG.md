@@ -2,6 +2,19 @@
 
 Knowfully changes to the Event Trigger (tool_trigger) plugin, on top of the Catalyst IT vendor release. All notable changes are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2026120800+knowfully.3] - 2026-12-31
+
+### Added
+- User lookup step outputs the user's Moodle Workplace tenant as tenant_id and tenant_name, and tenant_admin as 1 or 0 (all prefixed with the step's output prefix), and lists them in the workflow editor. Sites without the Workplace tenant tables are unaffected.
+
+### Changed
+- HTTP POST action stops waiting after 30 seconds, or after 10 seconds if it cannot connect. The workflow is then retried like any other error. Previously there was no limit, so a slow endpoint could hold up a page load or the scheduled task.
+
+### Fixed
+- Course custom fields with no value are output as blank. Previously their placeholders were sent as literal text, such as {course_capce_activity_num}.
+- Course lookup step outputs all course custom fields, whoever triggered the event. Previously a field hidden from that user was left out.
+- Workflow list shows active workflows first, then inactive ones, alphabetically within each group, across all pages. The vendor's comparison scrambled the order.
+
 ## [2026120800+knowfully.2] - 2026-12-22
 
 First release published to GitHub, as a fork of catalyst/moodle-tool_trigger. No functional changes from 2026120800+knowfully.1.

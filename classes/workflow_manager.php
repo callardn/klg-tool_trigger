@@ -129,13 +129,14 @@ class workflow_manager {
     public static function get_workflows_paginated($limitfrom = 0, $limitto = 0) {
         global $DB;
 
+        // Knowfully: active workflows first, then by name. Sorting here keeps the order correct across pages.
         $records = $DB->get_records_sql(
             "
             select
                 *,
                 (select count(*) from {tool_trigger_steps} s where s.workflowid = w.id) as numsteps
             from {tool_trigger_workflows} w
-            order by name ASC",
+            order by enabled DESC, name ASC, id ASC",
             null,
             $limitfrom,
             $limitto

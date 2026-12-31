@@ -131,7 +131,9 @@ class http_post_action_step extends base_action_step {
      * @return \GuzzleHttp\Client
      */
     public function get_http_client() {
-        $clientconfig = [];
+        // Knowfully: limit how long a slow endpoint can hold up the page or the cron task. Guzzle waits forever by default.
+        // A timeout throws an exception, so the workflow is retried like any other error.
+        $clientconfig = ['connect_timeout' => 10, 'timeout' => 30];
         if ($this->httphandler) {
             $clientconfig['handler'] = $this->httphandler;
         }
